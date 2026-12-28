@@ -1,0 +1,8 @@
+# This file controls the Visual Studio Code extension DavidAnson.vscode-markdownlint
+
+# MD013: Line length
+MD013: false
+
+# MD024: Multiple headers with the same content
+MD024:
+  siblings_only: true
