@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Falling Sand</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0 auto;
+      padding: 1rem;
+      max-width: 800px;
+      background: #0e0f12;
+      color: #e4e4e7;
+      font-family: system-ui, sans-serif;
+    }
+    a { color: #e2be70; }
+    h1 { margin: 0.5rem 0 1rem; font-size: 1.5rem; }
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 4px;
+      background: #15171c;
+      image-rendering: pixelated;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+      margin: 0 0 1rem;
+    }
+    fieldset {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    label { display: flex; align-items: center; gap: 0.35rem; }
+    button { padding: 0.35rem 0.9rem; font: inherit; }
+  </style>
+</head>
+<body>
+  <a href="../">&larr; Home</a>
+  <h1>Falling Sand</h1>
+  <div class="controls">
+    <fieldset aria-label="Material">
+      <label><input type="radio" name="material" value="1" checked> Sand</label>
+      <label><input type="radio" name="material" value="2"> Water</label>
+      <label><input type="radio" name="material" value="3"> Rock</label>
+      <label><input type="radio" name="material" value="0"> Eraser</label>
+    </fieldset>
+    <label>Brush <input type="range" id="brush-size" min="0" max="12" value="3"></label>
+    <button type="button" id="pause">Pause</button>
+    <button type="button" id="clear">Clear</button>
+  </div>
+  <canvas id="canvas" width="200" height="130" aria-label="Sand drawing area"></canvas>
+  <p>Click or touch and drag to draw.</p>
+  <script src="sim.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
