@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbox Armies</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/manifest.js" data-page="game"></script>
+</head>
+<body>
+
+<aside class="panel">
+  <a href="../">&larr; Home</a>
+  <h1>Sandbox Armies</h1>
+  <p id="locked-note" class="note" hidden>Reset the battle to change the armies.</p>
+
+  <fieldset id="builder">
+    <label class="row">Scenario
+      <select id="scenario"><option value="">Custom setup</option></select>
+    </label>
+    <label class="row">Field <select id="field-size"></select></label>
+    <label class="check"><input id="morale" type="checkbox" checked> Morale: squads can break and run</label>
+
+    <section>
+      <div class="segmented" role="group" aria-label="Team">
+        <button type="button" data-team="0">Red</button>
+        <button type="button" data-team="1">Blue</button>
+      </div>
+
+      <label class="row">Unit <select id="unit"></select></label>
+      <div class="unit-card">
+        <canvas id="portrait" width="144" height="144" aria-hidden="true"></canvas>
+        <p id="unit-text"></p>
+        <dl id="unit-stats"></dl>
+      </div>
+
+      <div class="row armour">
+        <label for="armour">Armour</label>
+        <span><select id="armour"></select><label class="check"><input id="shield" type="checkbox"> Shield</label></span>
+      </div>
+      <label class="row">Orders <select id="orders"></select></label>
+      <p id="orders-text" class="note"></p>
+
+      <div class="pair">
+        <label>Soldiers <input id="count" type="number" min="1" value="100"></label>
+        <label>Per row <input id="width" type="number" min="1" value="20"></label>
+      </div>
+      <label class="row wide">Formation <select id="formation"></select></label>
+      <p id="formation-text" class="note"></p>
+      <label class="slider">
+        <span>Spacing <output id="spacing-value">1.2×</output></span>
+        <input id="spacing" type="range" min="1" max="3" step="0.1" value="1.2">
+      </label>
+      <label class="slider">
+        <span>Facing <output id="facing-value">Ahead</output></span>
+        <input id="facing" type="range" min="-180" max="180" step="15" value="0" title="Turn the next block (R, or Shift+R the other way)">
+      </label>
+    </section>
+
+    <section>
+      <div class="segmented" role="group" aria-label="Tool">
+        <button type="button" data-tool="place">Place</button>
+        <button type="button" data-tool="erase">Erase</button>
+      </div>
+      <div class="buttons">
+        <button type="button" id="undo">Undo</button>
+        <button type="button" id="clear-red">Clear Red</button>
+        <button type="button" id="clear-blue">Clear Blue</button>
+      </div>
+      <div class="capacity">
+        <p id="capacity"></p>
+        <div id="capacity-bar" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section>
+      <label class="row">Seed
+        <span class="joined">
+          <input id="seed" type="number" min="0" max="4294967295" value="1">
+          <button type="button" id="new-seed">New</button>
+        </span>
+      </label>
+      <p class="note">The same armies and seed always fight the same battle.</p>
+      <div class="buttons">
+        <button type="button" id="save">Save setup</button>
+        <button type="button" id="load">Load setup</button>
+        <input id="load-file" type="file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+  </fieldset>
+</aside>
+
+<main>
+  <div id="errors" class="banner" role="alert" hidden>
+    <strong>Some game files have problems and were skipped</strong>
+    <ul id="error-list"></ul>
+  </div>
+  <div id="notice" class="banner" role="alert" hidden></div>
+
+  <header class="bar">
+    <button type="button" id="start" class="primary">Start battle</button>
+    <button type="button" id="step">Step</button>
+    <button type="button" id="reset">Reset</button>
+    <div class="segmented speed" role="group" aria-label="Speed">
+      <button type="button" data-speed="0.5" title="Half speed (1)">½×</button>
+      <button type="button" data-speed="1" title="Normal speed (2)">1×</button>
+      <button type="button" data-speed="2" title="Double speed (3)">2×</button>
+      <button type="button" data-speed="4" title="Four times speed (4)">4×</button>
+    </div>
+    <div class="score" title="Soldiers still fighting, arrow runners included">
+      <span class="side red"><span>Red <b id="red-count">0</b></span><small id="red-fleeing"></small></span>
+      <span id="balance" aria-hidden="true"></span>
+      <span class="side blue"><span>Blue <b id="blue-count">0</b></span><small id="blue-fleeing"></small></span>
+    </div>
+    <dl class="readout">
+      <div><dt>Time</dt><dd id="time">0:00</dd></div>
+      <div><dt>Tick</dt><dd id="tick">0</dd></div>
+      <div><dt>Tick cost</dt><dd id="cost">–</dd></div>
+      <div><dt>State</dt><dd id="hash" title="Identical battles show identical values at the same tick">–</dd></div>
+    </dl>
+  </header>
+
+  <div class="stage">
+    <canvas id="field" aria-label="Battlefield"></canvas>
+    <p id="hint" role="status"></p>
+    <p id="tip" hidden></p>
+    <div id="feed" role="log" aria-label="Battle events" aria-live="off"></div>
+    <p id="slow" hidden></p>
+    <div class="zoom" role="group" aria-label="View">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="zoom-fit" title="Show the whole field (F)">Fit</button>
+      <button type="button" id="banners" aria-pressed="true" title="Show squad banners (B)">Flags</button>
+      <button type="button" id="help-open" aria-label="Controls" title="Controls (?)">?</button>
+    </div>
+    <section id="squad" aria-label="Selected squad" hidden>
+      <div class="squad-head">
+        <strong id="squad-name"></strong>
+        <span id="squad-count"></span>
+        <span id="squad-armour"></span>
+        <span id="squad-captain" title="Orders spread through the squad from its captain, half as fast without him"></span>
+        <span id="squad-state"></span>
+        <button type="button" id="squad-close" aria-label="Deselect squad">&times;</button>
+      </div>
+      <div id="squad-morale">
+        <span id="squad-mood"></span>
+        <div class="meter" role="meter" aria-label="Morale" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        <span id="squad-running"></span>
+      </div>
+      <div id="squad-ammo" hidden>
+        <span>Arrows</span>
+        <div class="meter" role="meter" aria-label="Arrows left" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        <span id="squad-arrows"></span>
+        <span id="squad-out"></span>
+      </div>
+      <div class="buttons">
+        <div id="squad-formations" class="segmented" role="group" aria-label="Formation"></div>
+        <button type="button" id="squad-release" title="Stop holding and follow the squad's usual orders">Resume orders</button>
+      </div>
+      <p id="squad-note" class="note"></p>
+    </section>
+    <section id="result" aria-live="polite" hidden>
+      <div class="squad-head">
+        <h2 id="result-title"></h2>
+        <button type="button" id="result-close" aria-label="Hide the result and look at the field">&times;</button>
+      </div>
+      <p id="result-text"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Unit</th><th>Fielded</th><th>Killed</th><th>Fled</th><th>Left</th></tr></thead>
+          <tbody id="result-rows"></tbody>
+        </table>
+      </div>
+      <p id="result-hash" class="note"></p>
+      <div class="buttons">
+        <button type="button" id="result-rematch" class="primary">Rematch</button>
+        <button type="button" id="result-reset">Change armies</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog id="help" aria-labelledby="help-title">
+  <div class="squad-head">
+    <h2 id="help-title">Controls</h2>
+    <form method="dialog"><button aria-label="Close">&times;</button></form>
+  </div>
+  <div class="help-columns">
+    <div>
+      <h3>Squads, before and during a battle</h3>
+      <dl>
+        <div><dt>Click</dt><dd>Select a squad</dd></div>
+        <div><dt>Double-click</dt><dd>Select all squads of its kind</dd></div>
+        <div><dt>Shift+click</dt><dd>Add or remove a squad</dd></div>
+        <div><dt>Shift+drag</dt><dd>Select squads in a box</dd></div>
+        <div><dt>Ctrl+A</dt><dd>Select the whole side</dd></div>
+        <div><dt>Drag a selected squad</dt><dd>Move the selection there</dd></div>
+        <div><dt>Right-click</dt><dd>Move the selection there</dd></div>
+        <div><dt>Right-drag</dt><dd>Draw the front line, left end to right end</dd></div>
+        <div><dt>Esc</dt><dd>Cancel a drag, or deselect</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h3>Setup</h3>
+      <dl>
+        <div><dt>Click empty ground</dt><dd>Place a block, or deselect</dd></div>
+        <div><dt>R, Shift+R</dt><dd>Turn right or left</dd></div>
+        <div><dt>Ctrl+Z</dt><dd>Undo</dd></div>
+      </dl>
+      <h3>Any time</h3>
+      <dl>
+        <div><dt>Space</dt><dd>Start or pause</dd></div>
+        <div><dt>1 2 3 4</dt><dd>Speed ½×, 1×, 2×, 4×</dd></div>
+        <div><dt>Drag, WASD, arrows</dt><dd>Pan</dd></div>
+        <div><dt>Wheel, + −</dt><dd>Zoom</dd></div>
+        <div><dt>F</dt><dd>Fit the field</dd></div>
+        <div><dt>B</dt><dd>Banners on or off</dd></div>
+        <div><dt>?</dt><dd>This list</dd></div>
+      </dl>
+    </div>
+  </div>
+</dialog>
+
+</body>
+</html>
