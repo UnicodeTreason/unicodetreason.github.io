@@ -109,6 +109,15 @@
     .project h3 { margin: 0 0 0.35rem; font-size: 1.5rem; line-height: 1.2; }
     .project:hover h3 { text-decoration: underline; text-underline-offset: 0.2em; }
     .project p { margin: 0; color: var(--muted); }
+    .project + .project { margin-top: 1.25rem; }
+    .project .battle {
+      position: relative;
+      align-self: stretch;
+      padding: 0;
+      aspect-ratio: 16 / 9;
+      background: #7d9b52;
+    }
+    .project .battle canvas { height: 100%; background: none; image-rendering: auto; }
     @media (max-width: 40rem) {
       .project { grid-template-columns: 1fr; }
     }
@@ -147,8 +156,16 @@
         <p>Pour sand and water, build with rock. The physics is deterministic, so the same moves always end the same way.</p>
       </div>
     </a>
+    <a class="project" href="sandbox-armies/">
+      <div class="battle" aria-hidden="true"><canvas id="battle-preview"></canvas></div>
+      <div>
+        <h3>Sandbox Armies</h3>
+        <p>Place medieval armies on a field, give the orders and watch them fight, with up to 80,000 soldiers.</p>
+      </div>
+    </a>
   </main>
   <script src="falling-sand/sim.js"></script>
   <script src="home.js"></script>
+  <script src="sandbox-armies/js/manifest.js" data-page="preview"></script>
 </body>
 </html>
