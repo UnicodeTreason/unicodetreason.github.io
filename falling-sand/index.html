@@ -1,20 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Falling Sand</title>
+  <script>
+    // Follow the theme picked on the homepage. Runs before first paint, then
+    // again if it changes in another tab or the page is restored by Back.
+    function applyTheme() {
+      let theme = "dark";
+      try {
+        if (localStorage.getItem("theme") === "light") theme = "light";
+      } catch { /* Storage is blocked: stay dark. */ }
+      document.documentElement.dataset.theme = theme;
+    }
+    applyTheme();
+    addEventListener("storage", applyTheme);
+    addEventListener("pageshow", applyTheme);
+  </script>
   <style>
-    :root { color-scheme: dark; }
+    /* Same colours as the homepage. */
+    :root {
+      color-scheme: dark;
+      --page: #11171c;
+      --text: #e3eaee;
+      --accent: #ff7a64;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page: #edf1f3;
+      --text: #18222a;
+      --accent: #bd321c;
+    }
     body {
       margin: 0 auto;
       padding: 1rem;
       max-width: 800px;
-      background: #0e0f12;
-      color: #e4e4e7;
+      background: var(--page);
+      color: var(--text);
       font-family: system-ui, sans-serif;
     }
-    a { color: #e2be70; }
+    a { color: var(--accent); }
     h1 { margin: 0.5rem 0 1rem; font-size: 1.5rem; }
     canvas {
       display: block;
@@ -40,6 +66,7 @@
       padding: 0;
       border: 0;
     }
+    input { accent-color: var(--accent); }
     label { display: flex; align-items: center; gap: 0.35rem; }
     button { padding: 0.35rem 0.9rem; font: inherit; }
   </style>
