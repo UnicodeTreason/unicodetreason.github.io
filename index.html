@@ -131,6 +131,22 @@
       background: #7d9b52;
     }
     .project .battle canvas { height: 100%; background: none; image-rendering: auto; }
+    .project .tree {
+      display: grid;
+      place-content: center;
+      margin: 0;
+      aspect-ratio: 16 / 9;
+      background: #0f1520;
+      color: #3fa34d;
+      font: 700 clamp(0.875rem, 2.6vw, 1.375rem)/1.15 var(--mono);
+    }
+    .tree code { font: inherit; }
+    .tree i { font-style: normal; }
+    .tree .s { color: #ffe066; }
+    .tree .r { color: #ff6b5e; }
+    .tree .b { color: #5cb8ff; }
+    .tree .y { color: #ffa94d; }
+    .tree .w { color: #a9744a; }
     @media (max-width: 40rem) {
       .project { grid-template-columns: 1fr; }
     }
@@ -160,6 +176,22 @@
     </h1>
   </header>
   <main>
+    <h2><span>Projects <b>(Me)</b></span></h2>
+    <a class="project" href="https://github.com/UnicodeTreason/advent-of-code">
+      <pre class="tree" aria-hidden="true"><code>       <i class="s">*</i>
+      &gt;<i class="r">o</i>&lt;
+     &gt;&gt;<i class="b">@</i>&lt;&lt;
+    &gt;<i class="y">O</i>&gt;&gt;<i class="r">o</i>&lt;&lt;
+   &gt;&gt;<i class="r">o</i>&gt;<i class="s">*</i>&lt;&lt;<i class="b">@</i>&lt;
+  &gt;<i class="b">@</i>&gt;&gt;<i class="y">O</i>&gt;&gt;<i class="r">o</i>&lt;&lt;&lt;
+ &gt;&gt;<i class="s">*</i>&gt;&gt;<i class="b">@</i>&lt;&lt;<i class="y">O</i>&lt;&lt;<i class="s">*</i>&lt;
+&gt;<i class="r">o</i>&gt;&gt;&gt;<i class="y">O</i>&gt;&gt;<i class="s">*</i>&lt;&lt;&lt;<i class="b">@</i>&lt;&lt;
+      <i class="w">|_|</i></code></pre>
+      <div>
+        <h3>Advent of Code</h3>
+        <p>My Python solutions to the Advent of Code puzzles.</p>
+      </div>
+    </a>
     <h2><span>Projects <b>(Claude)</b></span></h2>
     <a class="project" href="falling-sand/">
       <canvas id="preview" width="160" height="90" aria-hidden="true"></canvas>
