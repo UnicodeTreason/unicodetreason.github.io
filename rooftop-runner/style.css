@@ -32,3 +32,12 @@ html, body {
   letter-spacing: 1px;
   user-select: none;
 }
+
+#home {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  z-index: 1;
+  color: #b0b0bf;
+  font-size: 14px;
+}
